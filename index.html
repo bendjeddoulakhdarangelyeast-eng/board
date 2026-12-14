@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Board</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141416;color:#ececf1;font:15px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px 14px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:20px;margin:0}
+.sub{color:#9a9aa5;font-size:13px;margin:2px 0 12px}
+.sub.old{color:#ffb066}
+#refresh{background:#1f1f23;border:1px solid #2c2c33;color:#c9a7d8;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#1f1f23;border:1px solid #2c2c33;color:#ececf1;border-radius:18px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:#b98bb5;border-color:#b98bb5;color:#141416;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.card{background:#1f1f23;border:1px solid #2c2c33;border-radius:12px;padding:12px}
+.card .k{color:#9a9aa5;font-size:13px}
+.card .v{font-size:26px;font-weight:700;margin-top:2px}
+.card .s{color:#9a9aa5;font-size:12px}
+.green{color:#6fcf7f}.red{color:#ff7b72}
+h2{font-size:15px;margin:18px 0 8px}
+.wrap{overflow-x:auto;background:#1f1f23;border:1px solid #2c2c33;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:start;white-space:nowrap;border-bottom:1px solid #2c2c33}
+th{color:#9a9aa5;font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+tr.low td{color:#ff7b72}
+tr.sum td{font-weight:700}
+.bar{height:6px;background:#2c2c33;border-radius:3px;min-width:60px;overflow:hidden}
+.bar i{display:block;height:100%;background:#6fcf7f}
+tr.low .bar i{background:#ff7b72}
+.empty{color:#9a9aa5;padding:12px}
+.msg{background:#1f1f23;border:1px solid #2c2c33;border-radius:12px;padding:16px;margin-top:20px;color:#ececf1}
+.mbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #2c2c33;font-size:14px}
+.mbar:last-child{border-bottom:0}
+.mbar span:first-child{width:62px;color:#9a9aa5;flex:none}
+.mbar .bar{flex:1;height:10px}
+.mbar .bar i{background:#b98bb5}
+.mbar b{width:70px;text-align:end;font-variant-numeric:tabular-nums;flex:none}
+</style></head><body>
+<div class="top"><h1>📊 <span id="title">Board</span></h1><button id="refresh" title="↻">↻</button></div>
+<div class="sub" id="sub"></div>
+<div class="chips" id="chips"></div>
+<div id="view"></div>
+<script>
+const L = {
+ fr:{title:"Board production",data:"Données au",old:"⚠️ dernière mise à jour",today:"Aujourd'hui",month:"Mois",year:"Année",mp:"Stock MP",fp:"Stock PF",entries:"Saisies",
+  lots:"Lots aujourd'hui",tons:"Tonnes aujourd'hui",tmonth:"Tonnes ce mois",tyear:"Tonnes cette année",alerts:"Matières en alerte",days:"jours de production",
+  ptoday:"Production du jour",plast:"Dernier jour de production",pmonth:"Production du mois",pyear:"Production de l'année",bymonth:"Tonnes par mois",
+  recv:"Réceptions MP",out:"Sorties PF",product:"Produit",item:"Article",lotsc:"Lots",units:"Unités",t:"Tonnes",stock:"Stock (kg)",bags:"Sacs",min:"Minimum",
+  possible:"Lots possibles",limit:"Limité par",day:"Jour",type:"Type",qty:"Quantité",by:"Par",none:"Aucune saisie",total:"Total",sac:"sacs",carton:"cartons",
+  reception:"Réception",production:"Production",sortie:"Sortie",inventaire:"Inventaire",
+  nokey:"Ouvrez cette page avec le bouton Board du bot.",fail:"Impossible de lire les données. Rouvrez la page avec le bouton Board du bot.",load:"Chargement…",net:"Pas de connexion. Réessayez."},
+ ar:{title:"لوحة الإنتاج",data:"البيانات إلى",old:"⚠️ آخر تحديث",today:"اليوم",month:"الشهر",year:"السنة",mp:"مخزون المواد",fp:"مخزون المنتجات",entries:"الإدخالات",
+  lots:"خلطات اليوم",tons:"أطنان اليوم",tmonth:"أطنان هذا الشهر",tyear:"أطنان هذه السنة",alerts:"مواد في التنبيه",days:"أيام إنتاج",
+  ptoday:"إنتاج اليوم",plast:"آخر يوم إنتاج",pmonth:"إنتاج الشهر",pyear:"إنتاج السنة",bymonth:"الأطنان حسب الشهر",
+  recv:"استلام المواد",out:"خروج المنتج",product:"المنتج",item:"المادة",lotsc:"خلطات",units:"وحدات",t:"طن",stock:"المخزون (كغ)",bags:"أكياس",min:"الحد الأدنى",
+  possible:"خلطات ممكنة",limit:"محدود بـ",day:"اليوم",type:"النوع",qty:"الكمية",by:"من طرف",none:"لا يوجد إدخال",total:"المجموع",sac:"كيس",carton:"كرتون",
+  reception:"استلام",production:"إنتاج",sortie:"خروج",inventaire:"جرد",
+  nokey:"افتح هذه الصفحة من زر اللوحة في البوت.",fail:"تعذرت قراءة البيانات. افتح الصفحة من زر اللوحة في البوت.",load:"جار التحميل…",net:"لا يوجد اتصال. حاول مجددا."},
+ en:{title:"Production board",data:"Data up to",old:"⚠️ last update",today:"Today",month:"Month",year:"Year",mp:"RM stock",fp:"FP stock",entries:"Entries",
+  lots:"Lots today",tons:"Tonnes today",tmonth:"Tonnes this month",tyear:"Tonnes this year",alerts:"Materials in alert",days:"production days",
+  ptoday:"Production today",plast:"Last production day",pmonth:"Production this month",pyear:"Production this year",bymonth:"Tonnes by month",
+  recv:"RM receptions",out:"FP shipments",product:"Product",item:"Item",lotsc:"Lots",units:"Units",t:"Tonnes",stock:"Stock (kg)",bags:"Bags",min:"Minimum",
+  possible:"Lots possible",limit:"Limited by",day:"Day",type:"Type",qty:"Quantity",by:"By",none:"No entry",total:"Total",sac:"bags",carton:"cartons",
+  reception:"Reception",production:"Production",sortie:"Shipment",inventaire:"Stock count",
+  nokey:"Open this page with the bot's Board button.",fail:"The data could not be read. Open the page again with the bot's Board button.",load:"Loading…",net:"No connection. Try again."}
+};
+const params = new URLSearchParams(location.search);
+const lang = L[params.get("l")] ? params.get("l") : "fr";
+const W = L[lang];
+document.documentElement.lang = lang;
+document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+let DATA = null, TAB = "today";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(v, d) {
+  d = d === undefined ? 2 : d;
+  let s = Number(v).toFixed(d);
+  if (d > 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  const neg = s.startsWith("-"); if (neg) s = s.slice(1);
+  let [a, b] = s.split(".");
+  a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg ? "-" : "") + a + (b ? "," + b : "");
+}
+function table(head, rows, cls) {
+  if (!rows.length) return '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>";
+  let h = "<tr>" + head.map(x => '<th class="' + x[1] + '">' + esc(x[0]) + "</th>").join("") + "</tr>";
+  let b = rows.map((r, i) => '<tr class="' + ((cls && cls[i]) || "") + '">' +
+    r.map((c, j) => '<td class="' + head[j][1] + '">' + c + "</td>").join("") + "</tr>").join("");
+  return '<div class="wrap"><table>' + h + b + "</table></div>";
+}
+const PH = () => [[W.product, ""], [W.lotsc, "n"], [W.units, "n"], [W.t, "n"]];
+function prodRows(list, withTotal) {
+  const rows = list.map(r => [esc(r.p), fmt(r.lots), fmt(r.bags, 1) + " " + esc(W[r.unit] || ""), fmt(r.t)]);
+  const cls = list.map(() => "");
+  if (withTotal && list.length > 1) {
+    rows.push([esc(W.total), fmt(list.reduce((a, r) => a + r.lots, 0)), "", fmt(list.reduce((a, r) => a + r.t, 0))]);
+    cls.push("sum");
+  }
+  return [rows, cls];
+}
+const sumT = list => list.reduce((a, r) => a + r.t, 0);
+function card(k, v, cls, s) {
+  return '<div class="card"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || "") + '">' + v + "</div>" +
+    (s ? '<div class="s">' + esc(s) + "</div>" : "") + "</div>";
+}
+const VIEWS = {
+  today(d) {
+    let h = '<div class="grid">' +
+      card(W.lots, fmt(d.day_rows.reduce((a, r) => a + r.lots, 0)), "green") +
+      card(W.tons, fmt(sumT(d.day_rows))) +
+      card(W.tmonth, fmt(sumT(d.month_rows)), "", d.month_days + " " + W.days) +
+      card(W.alerts, d.alerts, d.alerts ? "red" : "green") + "</div>";
+    let [r, c] = prodRows(d.day_rows, true);
+    h += "<h2>🏭 " + esc(W.ptoday) + " · " + esc(d.today) + "</h2>" + table(PH(), r, c);
+    if (!d.day_rows.length && d.last_day) {
+      [r, c] = prodRows(d.last_rows, true);
+      h += "<h2>🕘 " + esc(W.plast) + " · " + esc(d.last_day) + "</h2>" + table(PH(), r, c);
+    }
+    h += "<h2>📥 " + esc(W.recv) + "</h2>" + table([[W.item, ""], [W.qty, "n"]],
+      d.received.map(x => [esc(x.i), "+" + fmt(x.q) + " kg"]));
+    h += "<h2>📤 " + esc(W.out) + "</h2>" + table([[W.product, ""], [W.qty, "n"]],
+      d.shipped.map(x => [esc(x.i), "-" + fmt(x.q, 1) + " " + esc(W[d.units[x.i]] || "")]));
+    return h;
+  },
+  month(d) {
+    const [r, c] = prodRows(d.month_rows, true);
+    return '<div class="grid">' + card(W.tmonth, fmt(sumT(d.month_rows))) +
+      card(W.days, d.month_days) + "</div><h2>📅 " + esc(W.pmonth) + " · " + esc(d.month) + "</h2>" + table(PH(), r, c);
+  },
+  year(d) {
+    const [r, c] = prodRows(d.year_rows, true);
+    const max = Math.max(1, ...d.months.map(m => m.t));
+    const bars = d.months.length ? '<div class="wrap">' + d.months.map(m =>
+      '<div class="mbar"><span>' + esc(m.m.slice(5) + "/" + m.m.slice(0, 4)) + '</span><div class="bar"><i style="width:' +
+      (m.t / max * 100).toFixed(0) + '%"></i></div><b>' + fmt(m.t, 1) + " t</b></div>").join("") + "</div>"
+      : '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>";
+    return '<div class="grid">' + card(W.tyear, fmt(sumT(d.year_rows), 1)) + card(W.days, d.year_days) +
+      "</div><h2>🗓 " + esc(W.pyear) + " · " + esc(d.year) + "</h2>" + table(PH(), r, c) +
+      "<h2>📈 " + esc(W.bymonth) + "</h2>" + bars;
+  },
+  mp(d) {
+    const rows = d.stock_mp.map(x => {
+      const ratio = x.min <= 0 ? 100 : Math.max(0, Math.min(100, x.kg / (2 * x.min) * 100));
+      return [esc(x.m), fmt(x.kg), fmt(x.kg / x.bag, 1), fmt(x.min, 1), '<div class="bar"><i style="width:' + ratio.toFixed(0) + '%"></i></div>'];
+    });
+    return '<div class="grid">' + card(W.alerts, d.alerts, d.alerts ? "red" : "green") + "</div><h2>📦 " + esc(W.mp) + "</h2>" +
+      table([[W.item, ""], [W.stock, "n"], [W.bags, "n"], [W.min, "n"], ["", ""]], rows, d.stock_mp.map(x => x.low ? "low" : ""));
+  },
+  fp(d) {
+    return "<h2>📦 " + esc(W.fp) + "</h2>" + table([[W.product, ""], [W.units, "n"], [W.t, "n"], [W.possible, "n"], [W.limit, ""]],
+      d.stock_fp.map(x => [esc(x.p), fmt(x.units, 1) + " " + esc(W[x.unit] || ""), fmt(x.t), String(x.lots), esc(x.limit || "")]));
+  },
+  entries(d) {
+    return "<h2>📜 " + esc(W.entries) + "</h2>" + table([[W.day, ""], [W.type, ""], [W.item, ""], [W.qty, "n"], [W.by, ""]],
+      d.entries.map(x => [esc(x.d), esc(W[x.k] || x.k), esc(x.i), (x.q > 0 ? "+" : "") + fmt(x.q) + (x.mp ? " kg" : ""), esc(x.u)]));
+  }
+};
+function render() {
+  $("title").textContent = W.title + " — " + DATA.site;
+  const who = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+    ? [tg.initDataUnsafe.user.first_name, tg.initDataUnsafe.user.last_name].filter(Boolean).join(" ") + " · " : "";
+  const old = Date.now() / 1000 - DATA.generated_ts > 75 * 60;
+  const p = DATA.generated.split(/[- :]/);
+  const stamp = p[2] + "/" + p[1] + "/" + p[0] + " " + p[3] + ":" + p[4];
+  $("sub").textContent = who + (old ? W.old : W.data) + " " + stamp;
+  $("sub").className = "sub" + (old ? " old" : "");
+  $("chips").innerHTML = Object.keys(VIEWS).map(k =>
+    '<button class="chip' + (k === TAB ? " on" : "") + '" data-k="' + k + '">' + esc(W[k]) + "</button>").join("");
+  $("view").innerHTML = VIEWS[TAB](DATA);
+}
+function message(text) { $("view").innerHTML = '<div class="msg">' + esc(text) + "</div>"; }
+function b64(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+async function load() {
+  const k = params.get("k");
+  $("title").textContent = W.title;
+  if (!k) return message(W.nokey);
+  if (!DATA) message(W.load);
+  let buffer;
+  try {
+    const answer = await fetch("data.enc?t=" + Date.now(), {cache: "no-store"});
+    if (!answer.ok) throw new Error(answer.status);
+    buffer = new Uint8Array(await answer.arrayBuffer());
+  } catch (e) { if (!DATA) message(W.net); return; }
+  try {
+    const key = await crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: buffer.slice(0, 12)}, key, buffer.slice(12));
+    DATA = JSON.parse(new TextDecoder().decode(plain));
+  } catch (e) { return message(W.fail); }
+  render();
+}
+$("chips").addEventListener("click", e => {
+  const k = e.target && e.target.dataset && e.target.dataset.k;
+  if (k && DATA) { TAB = k; render(); window.scrollTo(0, 0); }
+});
+$("refresh").addEventListener("click", load);
+load();
+</script></body></html>
