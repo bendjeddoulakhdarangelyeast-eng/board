@@ -6,42 +6,45 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#141416;color:#ececf1;font:15px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px 14px 30px}
+body{margin:0;background:#111114;color:#ececf1;font:15px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px 14px 34px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-size:20px;margin:0}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .sub{color:#9a9aa5;font-size:13px;margin:2px 0 12px}
 .sub.old{color:#ffb066}
-#refresh{background:#1f1f23;border:1px solid #2c2c33;color:#c9a7d8;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+#refresh{background:#1c1c21;border:1px solid #2a2a31;color:#c9a7d8;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;background:#1f1f23;border:1px solid #2c2c33;color:#ececf1;border-radius:18px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip{flex:none;background:#1c1c21;border:1px solid #2a2a31;color:#ececf1;border-radius:18px;padding:7px 14px;font-size:14px;cursor:pointer}
 .chip.on{background:#b98bb5;border-color:#b98bb5;color:#141416;font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
-.card{background:#1f1f23;border:1px solid #2c2c33;border-radius:12px;padding:12px}
+.card{background:#1c1c21;border:1px solid #2a2a31;border-radius:14px;padding:12px}
 .card .k{color:#9a9aa5;font-size:13px}
-.card .v{font-size:26px;font-weight:700;margin-top:2px}
+.card .v{font-size:25px;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.card .v small{font-size:14px;font-weight:500;color:#9a9aa5}
 .card .s{color:#9a9aa5;font-size:12px}
-.green{color:#6fcf7f}.red{color:#ff7b72}
+.green{color:#6fcf7f}.red{color:#ff7b72}.amber{color:#ffb066}
 h2{font-size:15px;margin:18px 0 8px}
-.wrap{overflow-x:auto;background:#1f1f23;border:1px solid #2c2c33;border-radius:12px}
+.wrap{overflow-x:auto;background:#1c1c21;border:1px solid #2a2a31;border-radius:14px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;text-align:start;white-space:nowrap;border-bottom:1px solid #2c2c33}
+th,td{padding:8px 10px;text-align:start;white-space:nowrap;border-bottom:1px solid #2a2a31}
 th{color:#9a9aa5;font-weight:600;font-size:12px}
 tr:last-child td{border-bottom:0}
 td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
 tr.low td{color:#ff7b72}
 tr.sum td{font-weight:700}
-.bar{height:6px;background:#2c2c33;border-radius:3px;min-width:60px;overflow:hidden}
+.bar{height:6px;background:#2a2a31;border-radius:3px;min-width:60px;overflow:hidden}
 .bar i{display:block;height:100%;background:#6fcf7f}
 tr.low .bar i{background:#ff7b72}
 .empty{color:#9a9aa5;padding:12px}
-.msg{background:#1f1f23;border:1px solid #2c2c33;border-radius:12px;padding:16px;margin-top:20px;color:#ececf1}
-.mbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #2c2c33;font-size:14px}
+.note{color:#9a9aa5;font-size:12px;margin-top:8px}
+.msg{background:#1c1c21;border:1px solid #2a2a31;border-radius:14px;padding:16px;margin-top:20px}
+.mbar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #2a2a31;font-size:14px}
 .mbar:last-child{border-bottom:0}
-.mbar span:first-child{width:62px;color:#9a9aa5;flex:none}
+.mbar span:first-child{width:38%;color:#c9c9d2;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbar.mo span:first-child{width:62px;color:#9a9aa5}
 .mbar .bar{flex:1;height:10px}
 .mbar .bar i{background:#b98bb5}
-.mbar b{width:70px;text-align:end;font-variant-numeric:tabular-nums;flex:none}
+.mbar b{width:74px;text-align:end;font-variant-numeric:tabular-nums;flex:none}
 </style></head><body>
 <div class="top"><h1>📊 <span id="title">Board</span></h1><button id="refresh" title="↻">↻</button></div>
 <div class="sub" id="sub"></div>
@@ -49,26 +52,38 @@ tr.low .bar i{background:#ff7b72}
 <div id="view"></div>
 <script>
 const L = {
- fr:{title:"Board production",data:"Données au",old:"⚠️ dernière mise à jour",today:"Aujourd'hui",month:"Mois",year:"Année",mp:"Stock MP",fp:"Stock PF",entries:"Saisies",
-  lots:"Lots aujourd'hui",tons:"Tonnes aujourd'hui",tmonth:"Tonnes ce mois",tyear:"Tonnes cette année",alerts:"Matières en alerte",days:"jours de production",
+ fr:{title:"Board production",data:"Données au",old:"⚠️ dernière mise à jour",today:"Aujourd'hui",kpi:"KPI",month:"Mois",year:"Année",mp:"Stock MP",fp:"Stock PF",entries:"Saisies",
+  tons:"Tonnes aujourd'hui",tmonth:"Tonnes ce mois",tyear:"Tonnes cette année",alerts:"Matières en alerte",days:"jours de production",wk:"Ouvriers présents",stopsToday:"Arrêts aujourd'hui",
   ptoday:"Production du jour",plast:"Dernier jour de production",pmonth:"Production du mois",pyear:"Production de l'année",bymonth:"Tonnes par mois",
-  recv:"Réceptions MP",out:"Sorties PF",product:"Produit",item:"Article",lotsc:"Lots",units:"Unités",t:"Tonnes",stock:"Stock (kg)",bags:"Sacs",min:"Minimum",
-  possible:"Lots possibles",limit:"Limité par",day:"Jour",type:"Type",qty:"Quantité",by:"Par",none:"Aucune saisie",total:"Total",sac:"sacs",carton:"cartons",
-  reception:"Réception",production:"Production",sortie:"Sortie",inventaire:"Inventaire",
+  nc:"Non-conformes",stops:"Arrêts",fg:"Déchet de sol (FG)",absent:"Absents",notEntered:"non saisi",
+  recv:"Réceptions MP",out:"Sorties PF",product:"Produit",item:"Article",machine:"Machine",cause:"Cause",time:"Durée",units:"Unités",t:"Tonnes",stock:"Stock (kg)",bags:"Sacs",min:"Minimum",
+  possible:"Production possible",limit:"Limité par",day:"Jour",type:"Type",qty:"Quantité",by:"Par",none:"Aucune saisie",total:"Total",sac:"sacs",carton:"cartons",
+  reception:"Réception MP",production:"Production",sortie:"Sortie PF",inventaire:"Inventaire",stop:"Arrêt",
+  maintenance:"Maintenance",electricite:"Coupure d'électricité",manque_mp:"Manque de MP",manque_emballage:"Manque d'emballage",
+  kpiMonth:"KPI du mois",kpiDay:"KPI du jour",prodty:"Productivité",perWorker:"kg / ouvrier",perWorkerDay:"kg / ouvrier / jour",avail:"Disponibilité machines",ncRate:"Taux non-conformes",fgRate:"Taux déchet de sol",
+  byMachine:"Arrêts par machine",byReason:"Arrêts par cause",availCol:"Dispo",kpiDays:"Calculé sur les jours saisis dans le bot :",kpiNone:"Pas encore de saisie du jour sur cette période.",
   nokey:"Ouvrez cette page avec le bouton Board du bot.",fail:"Impossible de lire les données. Rouvrez la page avec le bouton Board du bot.",load:"Chargement…",net:"Pas de connexion. Réessayez."},
- ar:{title:"لوحة الإنتاج",data:"البيانات إلى",old:"⚠️ آخر تحديث",today:"اليوم",month:"الشهر",year:"السنة",mp:"مخزون المواد",fp:"مخزون المنتجات",entries:"الإدخالات",
-  lots:"خلطات اليوم",tons:"أطنان اليوم",tmonth:"أطنان هذا الشهر",tyear:"أطنان هذه السنة",alerts:"مواد في التنبيه",days:"أيام إنتاج",
+ ar:{title:"لوحة الإنتاج",data:"البيانات إلى",old:"⚠️ آخر تحديث",today:"اليوم",kpi:"المؤشرات",month:"الشهر",year:"السنة",mp:"مخزون المواد",fp:"مخزون المنتجات",entries:"الإدخالات",
+  tons:"أطنان اليوم",tmonth:"أطنان هذا الشهر",tyear:"أطنان هذه السنة",alerts:"مواد في التنبيه",days:"أيام إنتاج",wk:"العمال الحاضرون",stopsToday:"توقفات اليوم",
   ptoday:"إنتاج اليوم",plast:"آخر يوم إنتاج",pmonth:"إنتاج الشهر",pyear:"إنتاج السنة",bymonth:"الأطنان حسب الشهر",
-  recv:"استلام المواد",out:"خروج المنتج",product:"المنتج",item:"المادة",lotsc:"خلطات",units:"وحدات",t:"طن",stock:"المخزون (كغ)",bags:"أكياس",min:"الحد الأدنى",
-  possible:"خلطات ممكنة",limit:"محدود بـ",day:"اليوم",type:"النوع",qty:"الكمية",by:"من طرف",none:"لا يوجد إدخال",total:"المجموع",sac:"كيس",carton:"كرتون",
-  reception:"استلام",production:"إنتاج",sortie:"خروج",inventaire:"جرد",
+  nc:"غير مطابق",stops:"التوقفات",fg:"نفايات الأرض (FG)",absent:"الغائبون",notEntered:"غير مدخل",
+  recv:"استلام المواد",out:"خروج المنتج",product:"المنتج",item:"المادة",machine:"الآلة",cause:"السبب",time:"المدة",units:"وحدات",t:"طن",stock:"المخزون (كغ)",bags:"أكياس",min:"الحد الأدنى",
+  possible:"الإنتاج الممكن",limit:"محدود بـ",day:"اليوم",type:"النوع",qty:"الكمية",by:"من طرف",none:"لا يوجد إدخال",total:"المجموع",sac:"كيس",carton:"كرتون",
+  reception:"استلام مواد",production:"إنتاج",sortie:"خروج منتج",inventaire:"جرد",stop:"توقف",
+  maintenance:"صيانة",electricite:"انقطاع الكهرباء",manque_mp:"نقص المواد الأولية",manque_emballage:"نقص التغليف",
+  kpiMonth:"مؤشرات الشهر",kpiDay:"مؤشرات اليوم",prodty:"الإنتاجية",perWorker:"كغ / عامل",perWorkerDay:"كغ / عامل / يوم",avail:"توفر الآلات",ncRate:"نسبة غير المطابق",fgRate:"نسبة نفايات الأرض",
+  byMachine:"التوقفات حسب الآلة",byReason:"التوقفات حسب السبب",availCol:"التوفر",kpiDays:"محسوب على الأيام المدخلة في البوت:",kpiNone:"لا يوجد إدخال يومي في هذه الفترة بعد.",
   nokey:"افتح هذه الصفحة من زر اللوحة في البوت.",fail:"تعذرت قراءة البيانات. افتح الصفحة من زر اللوحة في البوت.",load:"جار التحميل…",net:"لا يوجد اتصال. حاول مجددا."},
- en:{title:"Production board",data:"Data up to",old:"⚠️ last update",today:"Today",month:"Month",year:"Year",mp:"RM stock",fp:"FP stock",entries:"Entries",
-  lots:"Lots today",tons:"Tonnes today",tmonth:"Tonnes this month",tyear:"Tonnes this year",alerts:"Materials in alert",days:"production days",
+ en:{title:"Production board",data:"Data up to",old:"⚠️ last update",today:"Today",kpi:"KPIs",month:"Month",year:"Year",mp:"RM stock",fp:"FP stock",entries:"Entries",
+  tons:"Tonnes today",tmonth:"Tonnes this month",tyear:"Tonnes this year",alerts:"Materials in alert",days:"production days",wk:"Workers present",stopsToday:"Stops today",
   ptoday:"Production today",plast:"Last production day",pmonth:"Production this month",pyear:"Production this year",bymonth:"Tonnes by month",
-  recv:"RM receptions",out:"FP shipments",product:"Product",item:"Item",lotsc:"Lots",units:"Units",t:"Tonnes",stock:"Stock (kg)",bags:"Bags",min:"Minimum",
-  possible:"Lots possible",limit:"Limited by",day:"Day",type:"Type",qty:"Quantity",by:"By",none:"No entry",total:"Total",sac:"bags",carton:"cartons",
-  reception:"Reception",production:"Production",sortie:"Shipment",inventaire:"Stock count",
+  nc:"Non-conforming",stops:"Stops",fg:"Floor waste (FG)",absent:"Absent",notEntered:"not entered",
+  recv:"RM receptions",out:"FP shipments",product:"Product",item:"Item",machine:"Machine",cause:"Cause",time:"Time",units:"Units",t:"Tonnes",stock:"Stock (kg)",bags:"Bags",min:"Minimum",
+  possible:"Possible production",limit:"Limited by",day:"Day",type:"Type",qty:"Quantity",by:"By",none:"No entry",total:"Total",sac:"bags",carton:"cartons",
+  reception:"RM reception",production:"Production",sortie:"FP shipment",inventaire:"Stock count",stop:"Stop",
+  maintenance:"Maintenance",electricite:"Power cut",manque_mp:"Lack of raw material",manque_emballage:"Lack of packaging",
+  kpiMonth:"KPIs of the month",kpiDay:"KPIs of the day",prodty:"Productivity",perWorker:"kg / worker",perWorkerDay:"kg / worker / day",avail:"Machine availability",ncRate:"Non-conforming rate",fgRate:"Floor waste rate",
+  byMachine:"Stops by machine",byReason:"Stops by cause",availCol:"Avail.",kpiDays:"Calculated on the days entered in the bot:",kpiNone:"No daily entry in this period yet.",
   nokey:"Open this page with the bot's Board button.",fail:"The data could not be read. Open the page again with the bot's Board button.",load:"Loading…",net:"No connection. Try again."}
 };
 const params = new URLSearchParams(location.search);
@@ -90,6 +105,13 @@ function fmt(v, d) {
   a = a.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   return (neg ? "-" : "") + a + (b ? "," + b : "");
 }
+function dur(m) {
+  m = Math.round(m);
+  if (m < 60) return m + " min";
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + " h" + (r ? " " + String(r).padStart(2, "0") : "");
+}
+const pct = v => v === null || v === undefined ? "—" : fmt(v * 100, 1) + " %";
 function table(head, rows, cls) {
   if (!rows.length) return '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>";
   let h = "<tr>" + head.map(x => '<th class="' + x[1] + '">' + esc(x[0]) + "</th>").join("") + "</tr>";
@@ -97,12 +119,12 @@ function table(head, rows, cls) {
     r.map((c, j) => '<td class="' + head[j][1] + '">' + c + "</td>").join("") + "</tr>").join("");
   return '<div class="wrap"><table>' + h + b + "</table></div>";
 }
-const PH = () => [[W.product, ""], [W.lotsc, "n"], [W.units, "n"], [W.t, "n"]];
+const PH = () => [[W.product, ""], [W.units, "n"], [W.t, "n"]];
 function prodRows(list, withTotal) {
-  const rows = list.map(r => [esc(r.p), fmt(r.lots), fmt(r.bags, 1) + " " + esc(W[r.unit] || ""), fmt(r.t)]);
+  const rows = list.map(r => [esc(r.p), fmt(r.bags, 1) + " " + esc(W[r.unit] || ""), fmt(r.t)]);
   const cls = list.map(() => "");
   if (withTotal && list.length > 1) {
-    rows.push([esc(W.total), fmt(list.reduce((a, r) => a + r.lots, 0)), "", fmt(list.reduce((a, r) => a + r.t, 0))]);
+    rows.push([esc(W.total), "", fmt(list.reduce((a, r) => a + r.t, 0))]);
     cls.push("sum");
   }
   return [rows, cls];
@@ -112,12 +134,27 @@ function card(k, v, cls, s) {
   return '<div class="card"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || "") + '">' + v + "</div>" +
     (s ? '<div class="s">' + esc(s) + "</div>" : "") + "</div>";
 }
+function bars(list, cls) {
+  const max = Math.max(1, ...list.map(x => x.v));
+  return '<div class="wrap">' + list.map(x =>
+    '<div class="mbar ' + (cls || "") + '"><span>' + esc(x.label) + '</span><div class="bar"><i style="width:' +
+    (x.v / max * 100).toFixed(0) + '%"></i></div><b>' + x.text + "</b></div>").join("") + "</div>";
+}
+function kpiCards(k, perKey) {
+  const a = k.availability, n = k.nc_rate, f = k.fg_rate;
+  return '<div class="grid">' +
+    card(W.prodty, k.kg_per_worker === null ? "—" : fmt(k.kg_per_worker, 0) + " <small>" + esc(W[perKey]) + "</small>") +
+    card(W.avail, pct(a), a === null ? "" : a >= .95 ? "green" : a >= .85 ? "amber" : "red") +
+    card(W.ncRate, pct(n), n === null ? "" : n <= .01 ? "green" : n <= .03 ? "amber" : "red") +
+    card(W.fgRate, pct(f)) + "</div>";
+}
 const VIEWS = {
   today(d) {
+    const w = d.workers, stopMin = d.stops.reduce((a, x) => a + x.min, 0);
     let h = '<div class="grid">' +
-      card(W.lots, fmt(d.day_rows.reduce((a, r) => a + r.lots, 0)), "green") +
-      card(W.tons, fmt(sumT(d.day_rows))) +
-      card(W.tmonth, fmt(sumT(d.month_rows)), "", d.month_days + " " + W.days) +
+      card(W.tons, fmt(sumT(d.day_rows)), "green") +
+      card(W.wk, w.entered ? w.present + " <small>/ " + w.total + "</small>" : "—", "", w.entered ? "" : W.notEntered) +
+      card(W.stopsToday, stopMin ? dur(stopMin) : "0", stopMin ? "amber" : "green") +
       card(W.alerts, d.alerts, d.alerts ? "red" : "green") + "</div>";
     let [r, c] = prodRows(d.day_rows, true);
     h += "<h2>🏭 " + esc(W.ptoday) + " · " + esc(d.today) + "</h2>" + table(PH(), r, c);
@@ -125,10 +162,34 @@ const VIEWS = {
       [r, c] = prodRows(d.last_rows, true);
       h += "<h2>🕘 " + esc(W.plast) + " · " + esc(d.last_day) + "</h2>" + table(PH(), r, c);
     }
+    if (d.kpi_day.days) h += "<h2>📈 " + esc(W.kpiDay) + "</h2>" + kpiCards(d.kpi_day, "perWorker");
+    if (d.nc.length) h += "<h2>🚫 " + esc(W.nc) + "</h2>" + table([[W.product, ""], [W.qty, "n"]],
+      d.nc.map(x => [esc(x.p), fmt(x.q, 1) + " " + esc(W[d.units[x.p]] || "")]));
+    if (d.stops.length) h += "<h2>⏱ " + esc(W.stops) + "</h2>" + table([[W.machine, ""], [W.cause, ""], [W.time, "n"]],
+      d.stops.map(x => [esc(x.m), esc(W[x.r] || x.r), dur(x.min)]));
+    if (d.fg.length) h += "<h2>🧹 " + esc(W.fg) + "</h2>" + table([[W.machine, ""], [W.qty, "n"]],
+      d.fg.map(x => [esc(x.m), fmt(x.kg) + " kg"]));
+    if (w.entered && w.absent.length) h += "<h2>👷 " + esc(W.absent) + "</h2>" +
+      '<div class="wrap"><div class="empty" style="color:#ececf1">' + esc(w.absent.join(", ")) + "</div></div>";
     h += "<h2>📥 " + esc(W.recv) + "</h2>" + table([[W.item, ""], [W.qty, "n"]],
       d.received.map(x => [esc(x.i), "+" + fmt(x.q) + " kg"]));
     h += "<h2>📤 " + esc(W.out) + "</h2>" + table([[W.product, ""], [W.qty, "n"]],
       d.shipped.map(x => [esc(x.i), "-" + fmt(x.q, 1) + " " + esc(W[d.units[x.i]] || "")]));
+    return h;
+  },
+  kpi(d) {
+    const k = d.kpi_month;
+    let h = "<h2>📈 " + esc(W.kpiMonth) + " · " + esc(d.month) + "</h2>";
+    if (!k.days) return h + '<div class="wrap"><div class="empty">' + esc(W.kpiNone) + "</div></div>";
+    h += kpiCards(k, "perWorkerDay");
+    h += "<h2>⏱ " + esc(W.byMachine) + "</h2>" + table([[W.machine, ""], [W.time, "n"], [W.availCol, "n"]],
+      k.machines.map(x => [esc(x.m), x.min ? dur(x.min) : "0", pct(x.avail)]),
+      k.machines.map(x => x.avail !== null && x.avail < .85 ? "low" : ""));
+    const reasons = k.reasons.filter(x => x.min > 0);
+    h += "<h2>🔍 " + esc(W.byReason) + "</h2>" + (reasons.length
+      ? bars(reasons.map(x => ({label: W[x.r] || x.r, v: x.min, text: dur(x.min)})))
+      : '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>");
+    h += '<div class="note">' + esc(W.kpiDays) + " " + k.days + "</div>";
     return h;
   },
   month(d) {
@@ -138,14 +199,11 @@ const VIEWS = {
   },
   year(d) {
     const [r, c] = prodRows(d.year_rows, true);
-    const max = Math.max(1, ...d.months.map(m => m.t));
-    const bars = d.months.length ? '<div class="wrap">' + d.months.map(m =>
-      '<div class="mbar"><span>' + esc(m.m.slice(5) + "/" + m.m.slice(0, 4)) + '</span><div class="bar"><i style="width:' +
-      (m.t / max * 100).toFixed(0) + '%"></i></div><b>' + fmt(m.t, 1) + " t</b></div>").join("") + "</div>"
-      : '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>";
+    const list = d.months.map(m => ({label: m.m.slice(5) + "/" + m.m.slice(0, 4), v: m.t, text: fmt(m.t, 1) + " t"}));
     return '<div class="grid">' + card(W.tyear, fmt(sumT(d.year_rows), 1)) + card(W.days, d.year_days) +
       "</div><h2>🗓 " + esc(W.pyear) + " · " + esc(d.year) + "</h2>" + table(PH(), r, c) +
-      "<h2>📈 " + esc(W.bymonth) + "</h2>" + bars;
+      "<h2>📈 " + esc(W.bymonth) + "</h2>" + (list.length ? bars(list, "mo")
+        : '<div class="wrap"><div class="empty">' + esc(W.none) + "</div></div>");
   },
   mp(d) {
     const rows = d.stock_mp.map(x => {
@@ -157,11 +215,17 @@ const VIEWS = {
   },
   fp(d) {
     return "<h2>📦 " + esc(W.fp) + "</h2>" + table([[W.product, ""], [W.units, "n"], [W.t, "n"], [W.possible, "n"], [W.limit, ""]],
-      d.stock_fp.map(x => [esc(x.p), fmt(x.units, 1) + " " + esc(W[x.unit] || ""), fmt(x.t), String(x.lots), esc(x.limit || "")]));
+      d.stock_fp.map(x => [esc(x.p), fmt(x.units, 1) + " " + esc(W[x.unit] || ""), fmt(x.t), fmt(x.can, 0), esc(x.limit || "")]));
   },
   entries(d) {
     return "<h2>📜 " + esc(W.entries) + "</h2>" + table([[W.day, ""], [W.type, ""], [W.item, ""], [W.qty, "n"], [W.by, ""]],
-      d.entries.map(x => [esc(x.d), esc(W[x.k] || x.k), esc(x.i), (x.q > 0 ? "+" : "") + fmt(x.q) + (x.mp ? " kg" : ""), esc(x.u)]));
+      d.entries.map(x => {
+        let q = "";
+        if (x.q !== null) q = x.unit === "min" ? dur(x.q)
+          : ((x.q > 0 && (x.k === "reception" || x.k === "inventaire") ? "+" : "") + fmt(x.q) + " " + esc(W[x.unit] || x.unit || ""));
+        const item = esc(x.i) + (x.r ? " · " + esc(W[x.r] || x.r) : "");
+        return [esc(x.d), esc(W[x.k] || (x.k === "nc" ? W.nc : x.k === "fg" ? W.fg : x.k)), item, q, esc(x.u)];
+      }));
   }
 };
 function render() {
